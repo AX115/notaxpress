@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/notaModel.dart';
+import 'notaNuevaScreen.dart';
 
 class MenuPrincipalScreen extends StatefulWidget {
   const MenuPrincipalScreen({super.key});
@@ -13,7 +14,7 @@ class _MenuPrincipalScreenState extends State<MenuPrincipalScreen> {
   List<Nota> notas = [
     Nota(
       id: '1',
-      titulo: 'Bienvenida a Notas Elegantes',
+      titulo: 'Bienvenida a NotaXpress',
       contenido: 'Esta es tu primera nota. ¡Comienza a escribir tus ideas!',
       fechaCreacion: DateTime.now(),
       fechaActualizacion: DateTime.now(),
@@ -22,10 +23,18 @@ class _MenuPrincipalScreenState extends State<MenuPrincipalScreen> {
     Nota(
       id: '2',
       titulo: 'Lista de compras',
-      contenido: 'Leche, pan, frutas, vegetales...',
+      contenido: 'Leche, pan, frutas, vegetales, huevos, yogurt...',
       fechaCreacion: DateTime.now().subtract(Duration(days: 1)),
       fechaActualizacion: DateTime.now().subtract(Duration(days: 1)),
       esFavorita: false,
+    ),
+    Nota(
+      id: '3',
+      titulo: 'Ideas para el proyecto',
+      contenido: 'Investigar sobre Flutter, Diseñar la UI, Implementar base de datos...',
+      fechaCreacion: DateTime.now().subtract(Duration(days: 2)),
+      fechaActualizacion: DateTime.now(),
+      esFavorita: true,
     ),
   ];
 
@@ -33,27 +42,25 @@ class _MenuPrincipalScreenState extends State<MenuPrincipalScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Notas Elegantes'),
+        title: Text('NotaXpress'),
         actions: [
           IconButton(
             icon: Icon(Icons.search, color: Color(0xFF26C6DA)),
             onPressed: () {
-              // Navegar a búsqueda (próxima etapa)
+              _mostrarMensajeProximamente('Búsqueda de notas');
             },
           ),
           IconButton(
             icon: Icon(Icons.category, color: Color(0xFF26C6DA)),
             onPressed: () {
-              // Navegar a categorías (próxima etapa)
+              _mostrarMensajeProximamente('Gestión de categorías');
             },
           ),
         ],
       ),
       body: _buildBody(),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          _mostrarDialogoNuevaNota();
-        },
+        onPressed: _navegarANuevaNota,
         tooltip: 'Nueva nota',
         child: Icon(Icons.add, size: 28),
       ),
@@ -68,6 +75,9 @@ class _MenuPrincipalScreenState extends State<MenuPrincipalScreen> {
     return Column(
       children: [
         _buildResumenRapido(),
+        SizedBox(height: 8),
+        _buildFiltrosRapidos(),
+        SizedBox(height: 8),
         Expanded(
           child: _buildListaNotas(),
         ),
@@ -109,6 +119,12 @@ class _MenuPrincipalScreenState extends State<MenuPrincipalScreen> {
   }
 
   Widget _buildResumenRapido() {
+    final notasHoy = notas.where((n) => 
+      n.fechaCreacion.day == DateTime.now().day &&
+      n.fechaCreacion.month == DateTime.now().month &&
+      n.fechaCreacion.year == DateTime.now().year
+    ).length;
+
     return Container(
       margin: EdgeInsets.all(16),
       padding: EdgeInsets.all(16),
@@ -131,11 +147,50 @@ class _MenuPrincipalScreenState extends State<MenuPrincipalScreen> {
             notas.where((n) => n.esFavorita).length, 
             Icons.favorite
           ),
-          _buildItemResumen('Hoy', 
-            notas.where((n) => n.fechaCreacion.day == DateTime.now().day).length, 
-            Icons.today
-          ),
+          _buildItemResumen('Hoy', notasHoy, Icons.today),
         ],
+      ),
+    );
+  }
+
+  Widget _buildFiltrosRapidos() {
+    return Container(
+      height: 50,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: 16),
+        children: [
+          _buildFiltroChip('Todas', true, () {}),
+          _buildFiltroChip('Favoritas', false, () {
+            _mostrarMensajeProximamente('Filtrar favoritas');
+          }),
+          _buildFiltroChip('Recientes', false, () {
+            _mostrarMensajeProximamente('Filtrar recientes');
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFiltroChip(String texto, bool activo, VoidCallback onTap) {
+    return Container(
+      margin: EdgeInsets.only(right: 8),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: activo ? Color(0xFF7E57C2) : Color(0xFF2D2D2D),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            texto,
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: activo ? FontWeight.w600 : FontWeight.normal,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -216,12 +271,18 @@ class _MenuPrincipalScreenState extends State<MenuPrincipalScreen> {
               overflow: TextOverflow.ellipsis,
             ),
             SizedBox(height: 8),
-            Text(
-              _formatearFecha(nota.fechaActualizacion),
-              style: TextStyle(
-                color: Color(0xFF26C6DA),
-                fontSize: 12,
-              ),
+            Row(
+              children: [
+                Icon(Icons.access_time, size: 12, color: Color(0xFF26C6DA)),
+                SizedBox(width: 4),
+                Text(
+                  _formatearFecha(nota.fechaActualizacion),
+                  style: TextStyle(
+                    color: Color(0xFF26C6DA),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -230,8 +291,7 @@ class _MenuPrincipalScreenState extends State<MenuPrincipalScreen> {
           color: Color(0xFF7E57C2),
         ),
         onTap: () {
-          // Navegar a editar nota (próxima etapa)
-          _mostrarMensajeProximamente('Editar nota');
+          _navegarAEditarNota(nota);
         },
         onLongPress: () {
           _mostrarOpcionesNota(nota);
@@ -245,14 +305,18 @@ class _MenuPrincipalScreenState extends State<MenuPrincipalScreen> {
     final diferencia = ahora.difference(fecha);
 
     if (diferencia.inDays == 0) {
-      return 'Hoy';
+      return 'Hoy a las ${_formatearHora(fecha)}';
     } else if (diferencia.inDays == 1) {
-      return 'Ayer';
+      return 'Ayer a las ${_formatearHora(fecha)}';
     } else if (diferencia.inDays < 7) {
       return 'Hace ${diferencia.inDays} días';
     } else {
       return '${fecha.day}/${fecha.month}/${fecha.year}';
     }
+  }
+
+  String _formatearHora(DateTime fecha) {
+    return '${fecha.hour.toString().padLeft(2, '0')}:${fecha.minute.toString().padLeft(2, '0')}';
   }
 
   void _mostrarOpcionesNota(Nota nota) {
@@ -280,6 +344,18 @@ class _MenuPrincipalScreenState extends State<MenuPrincipalScreen> {
                 },
               ),
               ListTile(
+                leading: Icon(Icons.edit, color: Color(0xFF7E57C2)),
+                title: Text(
+                  'Editar nota',
+                  style: TextStyle(color: Color(0xFFE0E0E0)),
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  _navegarAEditarNota(nota);
+                },
+              ),
+              Divider(color: Color(0xFF2D2D2D)),
+              ListTile(
                 leading: Icon(Icons.delete, color: Colors.red),
                 title: Text(
                   'Eliminar nota',
@@ -302,12 +378,75 @@ class _MenuPrincipalScreenState extends State<MenuPrincipalScreen> {
       final index = notas.indexWhere((n) => n.id == nota.id);
       if (index != -1) {
         notas[index].esFavorita = !notas[index].esFavorita;
+        
+        // Mostrar mensaje de confirmación
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              notas[index].esFavorita ? 
+                'Nota agregada a favoritos' : 
+                'Nota removida de favoritos'
+            ),
+            backgroundColor: Color(0xFF7E57C2),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
       }
     });
   }
 
-  void _mostrarDialogoNuevaNota() {
-    _mostrarMensajeProximamente('Crear nueva nota');
+  void _navegarANuevaNota() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => NotaNuevaScreen()),
+    ).then((nuevaNota) {
+      if (nuevaNota != null && nuevaNota is Nota) {
+        setState(() {
+          // Verificar si la nota ya existe (para evitar duplicados)
+          final notaExistente = notas.indexWhere((n) => n.id == nuevaNota.id);
+          if (notaExistente == -1) {
+            notas.insert(0, nuevaNota); // Agregar al inicio
+          }
+        });
+        
+        // Mostrar mensaje de éxito
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Nota creada exitosamente'),
+            backgroundColor: Color(0xFF7E57C2),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    });
+  }
+
+  void _navegarAEditarNota(Nota nota) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => NotaNuevaScreen(notaEditar: nota),
+      ),
+    ).then((notaEditada) {
+      if (notaEditada != null && notaEditada is Nota) {
+        setState(() {
+          final index = notas.indexWhere((n) => n.id == notaEditada.id);
+          if (index != -1) {
+            notas[index] = notaEditada;
+          }
+        });
+        
+        // Mostrar mensaje de éxito
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Nota actualizada'),
+            backgroundColor: Color(0xFF7E57C2),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    });
   }
 
   void _mostrarDialogoEliminar(Nota nota) {
@@ -334,6 +473,15 @@ class _MenuPrincipalScreenState extends State<MenuPrincipalScreen> {
                 notas.removeWhere((n) => n.id == nota.id);
               });
               Navigator.pop(context);
+              
+              // Mostrar mensaje de eliminación
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Nota eliminada'),
+                  backgroundColor: Colors.red,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
             },
             child: Text('Eliminar', style: TextStyle(color: Colors.red)),
           ),
@@ -345,8 +493,8 @@ class _MenuPrincipalScreenState extends State<MenuPrincipalScreen> {
   void _mostrarMensajeProximamente(String caracteristica) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('$caracteristica - Próximamente en la siguiente etapa!'),
-        backgroundColor: Color(0xFF7E57C2),
+        content: Text('$caracteristica - Próximamente!'),
+        backgroundColor: Color(0xFF2196F3),
         behavior: SnackBarBehavior.floating,
       ),
     );
