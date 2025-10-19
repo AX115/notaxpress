@@ -12,7 +12,7 @@ class Nota {
     required this.id,
     required this.titulo,
     required this.contenido,
-    this.categoriaId = '',
+    this.categoriaId = 'General',
     required this.fechaCreacion,
     required this.fechaActualizacion,
     this.esFavorita = false,
@@ -38,10 +38,33 @@ class Nota {
       id: map['id'],
       titulo: map['titulo'],
       contenido: map['contenido'],
-      categoriaId: map['categoriaId'],
+      categoriaId: map['categoriaId'] ?? 'General',
       fechaCreacion: DateTime.parse(map['fechaCreacion']),
       fechaActualizacion: DateTime.parse(map['fechaActualizacion']),
       esFavorita: map['esFavorita'] == 1,
+    );
+  }
+
+  // Copiar la nota con nuevos valores
+  Nota copyWith({
+    String? id,
+    String? titulo,
+    String? contenido,
+    String? categoriaId,
+    DateTime? fechaCreacion,
+    DateTime? fechaActualizacion,
+    bool? esFavorita,
+    List<FormatoTexto>? formatos,
+  }) {
+    return Nota(
+      id: id ?? this.id,
+      titulo: titulo ?? this.titulo,
+      contenido: contenido ?? this.contenido,
+      categoriaId: categoriaId ?? this.categoriaId,
+      fechaCreacion: fechaCreacion ?? this.fechaCreacion,
+      fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
+      esFavorita: esFavorita ?? this.esFavorita,
+      formatos: formatos ?? this.formatos,
     );
   }
 }

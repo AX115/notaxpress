@@ -7,10 +7,10 @@ class NotaNuevaScreen extends StatefulWidget {
   const NotaNuevaScreen({super.key, this.notaEditar});
 
   @override
-  _NotaNuevaScreenState createState() => _NotaNuevaScreenState();
+  NotaNuevaScreenState createState() => NotaNuevaScreenState();
 }
 
-class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
+class NotaNuevaScreenState extends State<NotaNuevaScreen> {
   final TextEditingController _tituloController = TextEditingController();
   final TextEditingController _contenidoController = TextEditingController();
   final TextEditingController _categoriaController = TextEditingController();
@@ -21,7 +21,9 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
   double _tamanoFuente = 16.0;
   Color _colorTexto = Colors.white;
   String _categoriaSeleccionada = 'General';
-  List<String> _categorias = ['General', 'Personal', 'Trabajo', 'Estudio'];
+  final List<String> _categorias = ['General', 'Personal', 'Trabajo', 'Estudio'];
+
+  bool _hayCambiosSinGuardar = false;
 
   @override
   void initState() {
@@ -30,6 +32,19 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
     if (widget.notaEditar != null) {
       _tituloController.text = widget.notaEditar!.titulo;
       _contenidoController.text = widget.notaEditar!.contenido;
+      _categoriaSeleccionada = widget.notaEditar!.categoriaId;
+    }
+
+    // Listeners para detectar cambios
+    _tituloController.addListener(_marcarCambios);
+    _contenidoController.addListener(_marcarCambios);
+  }
+
+  void _marcarCambios() {
+    if (!_hayCambiosSinGuardar) {
+      setState(() {
+        _hayCambiosSinGuardar = true;
+      });
     }
   }
 
@@ -41,10 +56,11 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
     super.dispose();
   }
 
+  // MÉTODO BUILD OBLIGATORIO
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFF121212),
+      backgroundColor: const Color(0xFF121212),
       appBar: _buildAppBar(),
       body: _buildBody(),
       bottomNavigationBar: _buildBarraHerramientas(),
@@ -53,22 +69,22 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
 
   AppBar _buildAppBar() {
     return AppBar(
-      backgroundColor: Color(0xFF1E1E1E),
+      backgroundColor: const Color(0xFF1E1E1E),
       elevation: 0,
       leading: IconButton(
-        icon: Icon(Icons.arrow_back, color: Color(0xFF26C6DA)),
+        icon: const Icon(Icons.arrow_back, color: Color(0xFF26C6DA)),
         onPressed: _regresarAlMenu,
       ),
       title: Text(
         widget.notaEditar != null ? 'Editar Nota' : 'Nueva Nota',
-        style: TextStyle(
+        style: const TextStyle(
           color: Color(0xFFE0E0E0),
           fontWeight: FontWeight.w600,
         ),
       ),
       actions: [
         IconButton(
-          icon: Icon(Icons.save, color: Color(0xFF26C6DA)),
+          icon: const Icon(Icons.save, color: Color(0xFF26C6DA)),
           onPressed: _guardarNota,
           tooltip: 'Guardar nota',
         ),
@@ -78,11 +94,11 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
 
   Widget _buildBody() {
     return Padding(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       child: Column(
         children: [
           _buildCampoTitulo(),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Expanded(
             child: _buildCampoContenido(),
           ),
@@ -94,17 +110,17 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
   Widget _buildCampoTitulo() {
     return Container(
       decoration: BoxDecoration(
-        color: Color(0xFF1E1E1E),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(12),
       ),
       child: TextField(
         controller: _tituloController,
-        style: TextStyle(
+        style: const TextStyle(
           color: Color(0xFFE0E0E0),
           fontSize: 20,
           fontWeight: FontWeight.w600,
         ),
-        decoration: InputDecoration(
+        decoration: const InputDecoration(
           hintText: 'Título de la nota...',
           hintStyle: TextStyle(
             color: Color(0xFF9E9E9E),
@@ -122,7 +138,7 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
   Widget _buildCampoContenido() {
     return Container(
       decoration: BoxDecoration(
-        color: Color(0xFF1E1E1E),
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(12),
       ),
       child: TextField(
@@ -134,7 +150,7 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
           fontStyle: _esCursiva ? FontStyle.italic : FontStyle.normal,
           decoration: _esSubrayado ? TextDecoration.underline : TextDecoration.none,
         ),
-        decoration: InputDecoration(
+        decoration: const InputDecoration(
           hintText: 'Escribe tu nota aquí...',
           hintStyle: TextStyle(
             color: Color(0xFF9E9E9E),
@@ -154,15 +170,15 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
     return Container(
       height: 70,
       decoration: BoxDecoration(
-        color: Color(0xFF1E1E1E),
+        color: const Color(0xFF1E1E1E),
         border: Border(
           top: BorderSide(
-            color: Color(0xFF2D2D2D),
+            color: const Color(0xFF2D2D2D),
             width: 1,
           ),
         ),
       ),
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
@@ -203,14 +219,14 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: EdgeInsets.all(8),
+          padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: activo ? Color(0xFF7E57C2).withOpacity(0.3) : Colors.transparent,
+            color: activo ? const Color(0xFF7E57C2).withOpacity(0.3) : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
             icono,
-            color: activo ? Color(0xFF7E57C2) : Color(0xFF9E9E9E),
+            color: activo ? const Color(0xFF7E57C2) : const Color(0xFF9E9E9E),
             size: 20,
           ),
         ),
@@ -223,9 +239,9 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
       tooltip: 'Tamaño de texto',
       icon: Icon(
         Icons.text_fields,
-        color: Color(0xFF9E9E9E),
+        color: const Color(0xFF9E9E9E),
       ),
-      color: Color(0xFF1E1E1E),
+      color: const Color(0xFF1E1E1E),
       itemBuilder: (context) => [
         PopupMenuItem(
           value: 14.0,
@@ -261,17 +277,17 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
       tooltip: 'Color de texto',
       icon: Icon(
         Icons.format_color_text,
-        color: _colorTexto != Colors.white ? _colorTexto : Color(0xFF9E9E9E),
+        color: _colorTexto != Colors.white ? _colorTexto : const Color(0xFF9E9E9E),
       ),
-      color: Color(0xFF1E1E1E),
+      color: const Color(0xFF1E1E1E),
       itemBuilder: (context) => [
         _buildOpcionColor(Colors.white, 'Blanco'),
-        _buildOpcionColor(Color(0xFF26C6DA), 'Azul verde'),
-        _buildOpcionColor(Color(0xFF7E57C2), 'Morado'),
-        _buildOpcionColor(Color(0xFF2196F3), 'Azul'),
-        _buildOpcionColor(Color(0xFF4CAF50), 'Verde'),
-        _buildOpcionColor(Color(0xFFFF9800), 'Naranja'),
-        _buildOpcionColor(Color(0xFFF44336), 'Rojo'),
+        _buildOpcionColor(const Color(0xFF26C6DA), 'Azul verde'),
+        _buildOpcionColor(const Color(0xFF7E57C2), 'Morado'),
+        _buildOpcionColor(const Color(0xFF2196F3), 'Azul'),
+        _buildOpcionColor(const Color(0xFF4CAF50), 'Verde'),
+        _buildOpcionColor(const Color(0xFFFF9800), 'Naranja'),
+        _buildOpcionColor(const Color(0xFFF44336), 'Rojo'),
       ],
       onSelected: (nuevoColor) {
         setState(() {
@@ -298,10 +314,10 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
               ),
             ),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Text(
             nombre,
-            style: TextStyle(color: Colors.white),
+            style: const TextStyle(color: Colors.white),
           ),
         ],
       ),
@@ -313,26 +329,26 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
       tooltip: 'Categoría',
       icon: Icon(
         Icons.category,
-        color: Color(0xFF9E9E9E),
+        color: const Color(0xFF9E9E9E),
       ),
-      color: Color(0xFF1E1E1E),
+      color: const Color(0xFF1E1E1E),
       itemBuilder: (context) => [
         ..._categorias.map((categoria) => PopupMenuItem(
           value: categoria,
           child: Text(
             categoria,
-            style: TextStyle(color: Colors.white),
+            style: const TextStyle(color: Colors.white),
           ),
-        )).toList(),
+        )),
         PopupMenuItem(
           value: 'nueva_categoria',
           child: Row(
             children: [
-              Icon(Icons.add, color: Color(0xFF26C6DA), size: 20),
-              SizedBox(width: 8),
+              Icon(Icons.add, color: const Color(0xFF26C6DA), size: 20),
+              const SizedBox(width: 8),
               Text(
                 'Nueva categoría',
-                style: TextStyle(color: Color(0xFF26C6DA)),
+                style: TextStyle(color: const Color(0xFF26C6DA)),
               ),
             ],
           ),
@@ -355,21 +371,21 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Color(0xFF1E1E1E),
-        title: Text(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: const Text(
           'Nueva Categoría',
           style: TextStyle(color: Color(0xFFE0E0E0)),
         ),
         content: TextField(
           controller: _categoriaController,
-          style: TextStyle(color: Colors.white),
+          style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             hintText: 'Nombre de la categoría...',
-            hintStyle: TextStyle(color: Color(0xFF9E9E9E)),
+            hintStyle: const TextStyle(color: Color(0xFF9E9E9E)),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
             ),
-            focusedBorder: OutlineInputBorder(
+            focusedBorder: const OutlineInputBorder(
               borderSide: BorderSide(color: Color(0xFF7E57C2)),
             ),
           ),
@@ -377,11 +393,11 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancelar', style: TextStyle(color: Color(0xFF9E9E9E))),
+            child: const Text('Cancelar', style: TextStyle(color: Color(0xFF9E9E9E))),
           ),
           TextButton(
             onPressed: _agregarCategoria,
-            child: Text('Agregar', style: TextStyle(color: Color(0xFF26C6DA))),
+            child: const Text('Agregar', style: TextStyle(color: Color(0xFF26C6DA))),
           ),
         ],
       ),
@@ -405,8 +421,8 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Categoría: $categoria'),
-        backgroundColor: Color(0xFF7E57C2),
-        duration: Duration(seconds: 1),
+        backgroundColor: const Color(0xFF7E57C2),
+        duration: const Duration(seconds: 1),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -436,7 +452,7 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
 
     if (titulo.isEmpty && contenido.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('La nota no puede estar vacía'),
           backgroundColor: Colors.red,
           behavior: SnackBarBehavior.floating,
@@ -460,7 +476,7 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(widget.notaEditar != null ? 'Nota actualizada' : 'Nota guardada'),
-        backgroundColor: Color(0xFF7E57C2),
+        backgroundColor: const Color(0xFF7E57C2),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -470,7 +486,7 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
   }
 
   void _regresarAlMenu() {
-    if (_tituloController.text.isNotEmpty || _contenidoController.text.isNotEmpty) {
+    if (_hayCambiosSinGuardar) {
       _mostrarDialogoSalirSinGuardar();
     } else {
       Navigator.pop(context);
@@ -481,26 +497,26 @@ class _NotaNuevaScreenState extends State<NotaNuevaScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Color(0xFF1E1E1E),
-        title: Text(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: const Text(
           'Salir sin guardar',
           style: TextStyle(color: Color(0xFFE0E0E0)),
         ),
-        content: Text(
+        content: const Text(
           'Tienes cambios sin guardar. ¿Estás seguro de que quieres salir?',
           style: TextStyle(color: Color(0xFF9E9E9E)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancelar', style: TextStyle(color: Color(0xFF26C6DA))),
+            child: const Text('Cancelar', style: TextStyle(color: Color(0xFF26C6DA))),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(context); // Cerrar diálogo
               Navigator.pop(context); // Regresar al menú
             },
-            child: Text('Salir', style: TextStyle(color: Colors.red)),
+            child: const Text('Salir', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),

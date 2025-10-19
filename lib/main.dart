@@ -6,6 +6,8 @@ void main() {
 }
 
 class NotaXpress extends StatelessWidget {
+  const NotaXpress({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -22,7 +24,7 @@ class NotaXpress extends StatelessWidget {
         primaryColor: Color(0xFF7E57C2),
         scaffoldBackgroundColor: Color(0xFF121212),
         colorScheme: ColorScheme.dark().copyWith(
-          background: Color(0xFF1E1E1E),
+          surface: Color(0xFF1E1E1E),
         ),
       
       // AppBar Theme
