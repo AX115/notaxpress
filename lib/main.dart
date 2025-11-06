@@ -20,7 +20,6 @@ class NotaXpress extends StatelessWidget {
 
   ThemeData _buildAppTheme() {
     return ThemeData.dark().copyWith(
-        // Colores principales
         primaryColor: Color(0xFF7E57C2),
         scaffoldBackgroundColor: Color(0xFF121212),
         colorScheme: ColorScheme.dark().copyWith(

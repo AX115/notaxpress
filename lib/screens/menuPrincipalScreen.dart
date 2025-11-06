@@ -767,7 +767,7 @@ Future<void> _actualizarNotaEnDB(Nota nota) async {
   }
 }
 
-class _BusquedaNotasDelegate extends SearchDelegate<Nota> {
+class _BusquedaNotasDelegate extends SearchDelegate<Nota?> {
   final DatabaseService _databaseService;
 
   _BusquedaNotasDelegate(this._databaseService);
@@ -789,7 +789,7 @@ class _BusquedaNotasDelegate extends SearchDelegate<Nota> {
     return IconButton(
       icon: Icon(Icons.arrow_back),
       onPressed: () {
-        close(context, null!);
+        close(context, null);
       },
     );
   }
